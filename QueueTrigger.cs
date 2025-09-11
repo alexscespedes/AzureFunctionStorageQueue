@@ -16,10 +16,16 @@ public class QueueTrigger
     }
 
     [Function(nameof(QueueTrigger))]
-    public void Run([QueueTrigger("appqueue", Connection = "appstorage90090030_STORAGE")] Order order)
+    [TableOutput("Order", Connection="appstorage90090030_STORAGE")]
+    public object Run([QueueTrigger("appqueue", Connection = "appstorage90090030_STORAGE")] Order order)
     {
-        _logger.LogInformation($"Order Id: {order.Id}");
-        _logger.LogInformation($"Course Name: {order.CourseName}");
-        _logger.LogInformation($"Price: {order.Price}");
+        TableOrder tableOrder = new TableOrder()
+        {
+            PartitionKey = order.CourseName,
+            RowKey = $"Order {order.Id}",
+            Price = order.Price
+        };
+        _logger.LogInformation("Data written to table");
+        return tableOrder;
     }
 }
